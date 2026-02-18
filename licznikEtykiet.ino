@@ -1,0 +1,76 @@
+#include <LiquidCrystal.h>
+LiquidCrystal lcd(8, 9, 4, 5, 6, 7);
+int keyPress;       //wartosc analogowa dla przyciskow
+int czujnikSygnal;  //pod analogowy port dla odczytania wartosci
+
+int licznikGluwny = 0;
+int licznikKarton = 0;
+
+int przerwaPrzycisk = 1000;
+int przerwaWyswietlacza = 100;
+int przerwaCzyjnika = 1;
+int mocSygnaluDoWywolaniaImpulsu = 350;  // sila sygnalu minimalna do zaliczenia impulsu
+int mocSygnaluKoniecImpulsu = 300;  // sila sygnalu minimalna do zaliczenia impulsu
+
+
+boolean etykietaJestNaliczona = false;
+
+
+unsigned long milisekundyGlowne;
+unsigned long milisekundyCzujnik;
+unsigned long milisekundyPrzyciski;
+
+
+void setup() {
+  lcd.begin(16, 2);
+
+  lcd.clear();
+
+  milisekundyGlowne = millis();
+  milisekundyPrzyciski = millis();
+  milisekundyCzujnik = millis();
+}
+void loop() {
+  if (milisekundyPrzyciski <= millis()) {
+    keyPress = analogRead(0);
+    if (keyPress < 65) {
+    } else if (keyPress < 221) {
+      licznikKarton++;
+    } else if (keyPress < 395) {
+      licznikKarton--;
+    } else if (keyPress < 602) {
+      licznikGluwny = 0;
+    } else if (keyPress < 873) {
+      licznikKarton = 0;
+    }else {
+    Serial.println(keyPress);
+    }
+    milisekundyPrzyciski = millis() + przerwaPrzycisk;
+  }
+  if (milisekundyGlowne <= millis()) {
+    lcd.clear();
+    lcd.setCursor(0, 0);
+    lcd.print("GLOWNY");
+    lcd.setCursor(10, 0);
+    lcd.print(licznikGluwny);
+    lcd.setCursor(0, 1);
+    lcd.print(czujnikSygnal);
+    lcd.setCursor(4, 1);
+    lcd.print(mocSygnaluDoWywolaniaImpulsu);
+    lcd.setCursor(10, 1);
+    lcd.print(licznikKarton);
+    milisekundyGlowne = millis() + przerwaWyswietlacza;
+  }
+  if (milisekundyCzujnik <= millis()) {
+    czujnikSygnal = analogRead(5);
+    if (czujnikSygnal > mocSygnaluDoWywolaniaImpulsu && !etykietaJestNaliczona) {
+      licznikGluwny++;
+      licznikKarton++;
+      etykietaJestNaliczona = true;
+    }
+    if (czujnikSygnal < mocSygnaluKoniecImpulsu && etykietaJestNaliczona) {
+etykietaJestNaliczona=false;
+    }
+    milisekundyCzujnik = millis() + przerwaCzyjnika;
+  }
+}
