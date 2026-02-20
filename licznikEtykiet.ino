@@ -2,6 +2,8 @@
 LiquidCrystal lcd(8, 9, 4, 5, 6, 7);
 int keyPress;       //wartosc analogowa dla przyciskow
 int czujnikSygnal;  //pod analogowy port dla odczytania wartosci
+int sygnalDigital;
+
 
 int licznikGluwny = 0;
 int licznikKarton = 0;
@@ -9,8 +11,9 @@ int licznikKarton = 0;
 int przerwaPrzycisk = 1000;
 int przerwaWyswietlacza = 100;
 int przerwaCzyjnika = 1;
+
 int mocSygnaluDoWywolaniaImpulsu = 350;  // sila sygnalu minimalna do zaliczenia impulsu
-int mocSygnaluKoniecImpulsu = 300;  // sila sygnalu minimalna do zaliczenia impulsu
+int mocSygnaluKoniecImpulsu = 320;       // sila sygnalu minimalna do zaliczenia impulsu
 
 
 boolean etykietaJestNaliczona = false;
@@ -24,13 +27,26 @@ unsigned long milisekundyPrzyciski;
 void setup() {
   lcd.begin(16, 2);
 
-  lcd.clear();
+  //lcd.clear();
 
   milisekundyGlowne = millis();
   milisekundyPrzyciski = millis();
   milisekundyCzujnik = millis();
+
+  pinMode(0, OUTPUT);
+  pinMode(2, OUTPUT);
+  pinMode(3, OUTPUT);
+
+
+
+
+  
+  digitalWrite(0, HIGH);  //dioda led zielona
+   digitalWrite(2, LOW);  //dioda led czerwona
 }
 void loop() {
+  digitalWrite(3, HIGH);  //dioda dolna
+
   if (milisekundyPrzyciski <= millis()) {
     keyPress = analogRead(0);
     if (keyPress < 65) {
@@ -42,15 +58,15 @@ void loop() {
       licznikGluwny = 0;
     } else if (keyPress < 873) {
       licznikKarton = 0;
-    }else {
-    Serial.println(keyPress);
+    } else {
+      Serial.println(keyPress);
     }
     milisekundyPrzyciski = millis() + przerwaPrzycisk;
   }
   if (milisekundyGlowne <= millis()) {
     lcd.clear();
     lcd.setCursor(0, 0);
-    lcd.print("GLOWNY");
+    lcd.print(mocSygnaluKoniecImpulsu);
     lcd.setCursor(10, 0);
     lcd.print(licznikGluwny);
     lcd.setCursor(0, 1);
@@ -61,16 +77,21 @@ void loop() {
     lcd.print(licznikKarton);
     milisekundyGlowne = millis() + przerwaWyswietlacza;
   }
-  if (milisekundyCzujnik <= millis()) {
+  
     czujnikSygnal = analogRead(5);
-    if (czujnikSygnal > mocSygnaluDoWywolaniaImpulsu && !etykietaJestNaliczona) {
+    //sygnalDigital=digitalRead(6);
+
+    if (czujnikSygnal > mocSygnaluDoWywolaniaImpulsu && !etykietaJestNaliczona) {    
       licznikGluwny++;
       licznikKarton++;
       etykietaJestNaliczona = true;
+      digitalWrite(2, HIGH);  //dioda led czerwona
+      digitalWrite(0, LOW);   //dioda led zielona
     }
-    if (czujnikSygnal < mocSygnaluKoniecImpulsu && etykietaJestNaliczona) {
-etykietaJestNaliczona=false;
+    if (czujnikSygnal < mocSygnaluKoniecImpulsu && etykietaJestNaliczona) {    
+      etykietaJestNaliczona = false;
+      digitalWrite(2, LOW);   //dioda led czerwona
+      digitalWrite(0, HIGH);  //dioda led zielona
     }
-    milisekundyCzujnik = millis() + przerwaCzyjnika;
-  }
+    
 }
