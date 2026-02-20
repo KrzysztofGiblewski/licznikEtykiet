@@ -8,12 +8,12 @@ int sygnalDigital;
 int licznikGluwny = 0;
 int licznikKarton = 0;
 
-int przerwaPrzycisk = 1000;
-int przerwaWyswietlacza = 100;
+int przerwaPrzycisk = 350;
+int przerwaWyswietlacza = 10;
 int przerwaCzyjnika = 1;
 
-int mocSygnaluDoWywolaniaImpulsu = 350;  // sila sygnalu minimalna do zaliczenia impulsu
-int mocSygnaluKoniecImpulsu = 320;       // sila sygnalu minimalna do zaliczenia impulsu
+int mocSygnaluDoWywolaniaImpulsu = 246;  // sila sygnalu minimalna do zaliczenia impulsu
+int mocSygnaluKoniecImpulsu = 242;       // sila sygnalu minimalna do zaliczenia impulsu
 
 
 boolean etykietaJestNaliczona = false;
@@ -40,16 +40,17 @@ void setup() {
 
 
 
-  
+
   digitalWrite(0, HIGH);  //dioda led zielona
-   digitalWrite(2, LOW);  //dioda led czerwona
+  digitalWrite(2, LOW);   //dioda led czerwona
 }
 void loop() {
   digitalWrite(3, HIGH);  //dioda dolna
 
   if (milisekundyPrzyciski <= millis()) {
     keyPress = analogRead(0);
-    if (keyPress < 65) {
+    if (keyPress < 65) {  //set
+ 
     } else if (keyPress < 221) {
       licznikKarton++;
     } else if (keyPress < 395) {
@@ -58,6 +59,9 @@ void loop() {
       licznikGluwny = 0;
     } else if (keyPress < 873) {
       licznikKarton = 0;
+    } 
+    else if (keyPress <1023) {
+     
     } else {
       Serial.println(keyPress);
     }
@@ -70,28 +74,27 @@ void loop() {
     lcd.setCursor(10, 0);
     lcd.print(licznikGluwny);
     lcd.setCursor(0, 1);
-    lcd.print(czujnikSygnal);
-    lcd.setCursor(4, 1);
     lcd.print(mocSygnaluDoWywolaniaImpulsu);
+    lcd.setCursor(4, 1);
+    lcd.print(czujnikSygnal);
     lcd.setCursor(10, 1);
     lcd.print(licznikKarton);
     milisekundyGlowne = millis() + przerwaWyswietlacza;
   }
-  
-    czujnikSygnal = analogRead(5);
-    //sygnalDigital=digitalRead(6);
 
-    if (czujnikSygnal > mocSygnaluDoWywolaniaImpulsu && !etykietaJestNaliczona) {    
-      licznikGluwny++;
-      licznikKarton++;
-      etykietaJestNaliczona = true;
-      digitalWrite(2, HIGH);  //dioda led czerwona
-      digitalWrite(0, LOW);   //dioda led zielona
-    }
-    if (czujnikSygnal < mocSygnaluKoniecImpulsu && etykietaJestNaliczona) {    
-      etykietaJestNaliczona = false;
-      digitalWrite(2, LOW);   //dioda led czerwona
-      digitalWrite(0, HIGH);  //dioda led zielona
-    }
-    
+  czujnikSygnal = analogRead(5);
+  //sygnalDigital=digitalRead(6);
+
+  if (czujnikSygnal > mocSygnaluDoWywolaniaImpulsu && !etykietaJestNaliczona) {
+    licznikGluwny++;
+    licznikKarton++;
+    etykietaJestNaliczona = true;
+    digitalWrite(2, HIGH);  //dioda led czerwona
+    digitalWrite(0, LOW);   //dioda led zielona
+  }
+  if (czujnikSygnal < mocSygnaluKoniecImpulsu && etykietaJestNaliczona) {
+    etykietaJestNaliczona = false;
+    digitalWrite(2, LOW);   //dioda led czerwona
+    digitalWrite(0, HIGH);  //dioda led zielona
+  }
 }
